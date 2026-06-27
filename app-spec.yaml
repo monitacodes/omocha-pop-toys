@@ -1,0 +1,272 @@
+# Derived spec for: Omocha Pop Toys (omocha-pop-toys)
+# Produced by /clone-app-from-spec using ShopEasy's clone-spec.yaml as the
+# PATTERN DONOR. Stack, architecture, conventions and style are carried over from
+# the donor; project, features, semantics and data are new. This file is the
+# completeness contract and is re-buildable with `/clone-spec build`.
+
+spec_version: 1
+
+project:
+  name: omocha-pop-toys
+  one_liner: >
+    A bright, kawaii Japanese kids' toy shop where a shopper browses lots of
+    colourful toys, sees featured ones in a hero banner, and fills a cart.
+  description: >
+    Omocha Pop is a single-page React app themed as an eye-popping Japanese toy
+    store. On start it loads a local catalogue of ~18 toys (plush, gachapon,
+    robots, dolls, games and more) and lays them out as candy-coloured cards. The
+    home page leads with a rotating HERO BANNER spotlighting the featured toys. A
+    shopper can filter by category, open any toy for its full description and
+    customer reviews, add toys to a cart (a live count shows in the navbar),
+    review the cart with a running yen total, and remove items. There is no real
+    checkout or backend — it is a learning project focused on React state,
+    routing, props, and rendering local data, patterned on the donor ShopEasy app.
+  domain: web-app
+  primary_user_action: >
+    Browse the toys (and the featured hero) and add the ones you want to your
+    cart, then review the cart and its total.
+
+stack:
+  languages:
+    - { name: JavaScript, version: "ES2022 (JSX)", role: primary }
+    - { name: CSS, version: null, role: secondary }
+  runtime: node              # Vite tooling only; the app runs in the browser
+  frameworks:
+    - { name: React, version: "19", why: UI rendering and component state }
+    - { name: react-router, version: "7", why: client-side routing between pages }
+    - { name: react-bootstrap, version: "2", why: prebuilt UI components incl. Carousel for the hero }
+    - { name: bootstrap, version: "5", why: base styles, overridden by the kawaii theme }
+  package_manager: npm
+  build_tools: [vite, "@vitejs/plugin-react", eslint]
+  entry_points:
+    - { file: src/main.jsx, kind: app-entry }
+    - { file: index.html, kind: app-entry }
+
+# Features — role-mapped from the donor, plus two additions (hero-banner, category-filter).
+features:
+  - id: load-toys
+    name: Load toys on start
+    description: On first load, store the local toy catalogue in app state.
+    inputs: The local seed module src/data/toys.js.
+    outputs: The toys array saved into App state for every page to read.
+    source_files: [src/App.jsx, src/data/toys.js]
+    depends_on: []
+    notes: >
+      Donor fetched from a public API; we read a local module instead so the shop
+      runs offline. Still loaded once via useEffect with an empty dependency array.
+
+  - id: app-shell-routing
+    name: App shell and client-side routing
+    description: A persistent navbar over a routed content area.
+    inputs: The URL path.
+    outputs: >
+      '/' -> Landing, '/toys' -> Toys, '/toy/:id' -> ToyDetails, '/cart' -> Cart.
+    source_files: [src/App.jsx, src/main.jsx, src/components/index.js]
+    depends_on: [load-toys]
+
+  - id: navbar
+    name: Navbar with live cart count
+    description: A bright sticky navbar with the brand, links, and a cart count badge.
+    inputs: The cart array (for its length) and the current route.
+    outputs: The navbar; the cart link shows a badge with the number of items.
+    source_files: [src/components/AppNavbar.jsx]
+    depends_on: [app-shell-routing]
+    notes: >
+      PRESERVED DONOR IDIOM — "Gachapon" (/gachapon) and "My Account" (/account)
+      links point to routes that DO NOT EXIST, mirroring the donor's dead
+      Bestsellers/Account links. Reproduced as-is.
+
+  - id: hero-banner
+    name: Featured-toys hero banner
+    description: >
+      A rotating carousel at the top of the home page spotlighting the toys
+      marked `featured`, each on its own bright slide with a link to its details.
+    inputs: The toys array (filtered to featured toys).
+    outputs: An auto-advancing react-bootstrap Carousel of featured toys.
+    source_files: [src/components/HeroBanner.jsx, src/components/HeroBanner.css]
+    depends_on: [load-toys, app-shell-routing]
+    notes: ADDITION requested by the user. Uses react-bootstrap Carousel (in-stack).
+
+  - id: landing-page
+    name: Home / welcome page
+    description: The home page at '/', leading with the hero banner then a welcome + shortcuts.
+    inputs: The toys array (passed through to the hero banner).
+    outputs: Hero banner, welcome text, a "Shop all toys" button, category shortcuts.
+    source_files: [src/components/Landing.jsx]
+    depends_on: [app-shell-routing, hero-banner]
+
+  - id: toy-list
+    name: Toy catalogue page
+    description: '/toys' renders every toy as a colourful card.
+    inputs: The toys array and the cart array.
+    outputs: A grid of toy cards, each with a "View details" link and "Add to cart".
+    source_files: [src/components/Toys/index.jsx, src/components/Toys/index.css]
+    depends_on: [load-toys, add-to-cart, category-filter]
+    notes: Star rating drawn by repeating a star char Math.round(rating) times.
+
+  - id: category-filter
+    name: Toy category filter
+    description: >
+      Filter buttons on the catalogue page narrow the list to one category
+      (Plush, Gachapon, Robots, Puzzles, Dolls, Vehicles, Building, Games, Music)
+      or show All.
+    inputs: The chosen category name and the toys array.
+    outputs: The visible subset of toys.
+    source_files: [src/components/Toys/index.jsx]
+    depends_on: [toy-list]
+    notes: ADDITION beyond the donor — justified by the "lots of items" brief.
+
+  - id: toy-details
+    name: Toy details page
+    description: '/toy/:id' shows one toy in full with description and reviews.
+    inputs: The :id route param, the toys array, the cart array.
+    outputs: A detail layout plus a reviews list, or a "Toy not found" notice.
+    source_files: [src/components/ToyDetails/index.jsx, src/components/ToyDetails/index.css]
+    depends_on: [load-toys, add-to-cart]
+    notes: >
+      Looks up with toys.find(t => t.id == id) — loose equality, kept from the
+      donor. Shows a "Toy not found" notice if data has not loaded yet.
+
+  - id: add-to-cart
+    name: Add toy to cart
+    description: Add a toy from the list or details page; button disables once added.
+    inputs: A toy id, the cart array, the cart setter.
+    outputs: A new cart array with the id appended.
+    source_files: [src/components/Toys/index.jsx, src/components/ToyDetails/index.jsx, src/App.jsx]
+    depends_on: []
+    notes: >
+      Cart stores IDS ONLY (numbers), no quantities. "Already in cart" is
+      cart.includes(toy.id), which disables the button — donor idiom kept.
+
+  - id: cart-page
+    name: Cart page with total and remove
+    description: '/cart' lists cart toys, a running yen total, remove, and empty state.
+    inputs: The toys array, the cart array, the cart setter.
+    outputs: >
+      Cart item cards each with Remove, a summary card with the total, and a
+      non-functional "Proceed to checkout" button. Empty state shows a notice.
+    source_files: [src/components/Cart/index.jsx, src/components/Cart/index.css]
+    depends_on: [add-to-cart]
+    notes: >
+      Total summed in a plain loop, shown with toLocaleString() (yen, no cents).
+      Remove uses cart.filter(id => id != toyId) (loose equality). Checkout button
+      has no handler — preserved from the donor's dead "Proceed to payment".
+
+architecture:
+  layers:
+    - { name: app-root, responsibility: "owns toys + cart state, loads data, wires routes", source_dirs: [src] }
+    - { name: layout, responsibility: "persistent navbar chrome", source_dirs: [src/components] }
+    - { name: pages, responsibility: "one component per route, renders from props", source_dirs: [src/components/Toys, src/components/ToyDetails, src/components/Cart] }
+  data_flow: >
+    On mount, App copies the local toys into `toys` state and owns `cart` (an
+    array of ids). Both are passed as props into pages via route elements. Toys
+    and ToyDetails call setCart to append an id; Cart calls setCart to remove one.
+    The navbar reads cart.length for the count; the hero reads the featured toys.
+  state_management: >
+    Plain React useState in App.jsx, lifted to the top and passed down as props.
+    No context, reducer, or store. In-memory only — refresh clears the cart.
+  external_services: []          # none; data is local (donor used dummyjson)
+
+semantics:
+  core_concepts:
+    - { name: Toy, meaning: "an item for sale in the shop" }
+    - { name: Cart, meaning: "the shopper's selection, a list of toy ids; membership only, no quantities" }
+    - { name: Review, meaning: "a customer rating and comment attached to a toy" }
+    - { name: Featured, meaning: "a toy flagged to appear in the home-page hero banner" }
+  data_models:
+    - name: Toy
+      fields:
+        - { name: id, type: number, meaning: unique identifier (cart key) }
+        - { name: name, type: string, meaning: toy name }
+        - { name: brand, type: string, meaning: the (made-up) maker }
+        - { name: category, type: string, meaning: category (filter key + badge) }
+        - { name: emoji, type: string, meaning: shown as the toy picture }
+        - { name: color, type: string, meaning: pop-palette accent for the card }
+        - { name: price, type: number, meaning: price in yen (whole number) }
+        - { name: discountPercentage, type: number, meaning: percent off }
+        - { name: rating, type: number, meaning: average rating, rounded for stars }
+        - { name: ageRange, type: string, meaning: recommended ages (badge) }
+        - { name: description, type: string, meaning: long description (details page) }
+        - { name: shippingInfo, type: string, meaning: shipping text (badge) }
+        - { name: returnPolicy, type: string, meaning: return terms (badge) }
+        - { name: featured, type: boolean, meaning: show in the hero banner }
+        - { name: reviews, type: "Review[]", meaning: customer reviews }
+      source: src/data/toys.js
+    - name: Review
+      fields:
+        - { name: reviewerName, type: string, meaning: who left the review }
+        - { name: comment, type: string, meaning: the review text }
+        - { name: rating, type: number, meaning: this review's rating (badge) }
+      source: src/data/toys.js
+    - name: Cart
+      fields:
+        - { name: "(array element)", type: number, meaning: a toy id in the cart }
+      source: src/App.jsx
+
+key_functions:
+  - { name: addToCart, signature: "onClick => setCart([...cart, id])", purpose: append a toy id, side_effects: updates cart state, source: src/components/Toys/index.jsx & ToyDetails/index.jsx }
+  - { name: removeFromCart, signature: "(toyId) => void", purpose: remove a toy id, side_effects: "setCart filtered (loose equality)", source: src/components/Cart/index.jsx }
+  - { name: calculateTotalPrice, signature: "() => number", purpose: sum cart toy prices, side_effects: none (shown with toLocaleString), source: src/components/Cart/index.jsx }
+
+style_observed:
+  naming:
+    files: "PascalCase top-level components; PascalCase page folders with index.jsx + index.css"
+    variables: camelCase
+    types: PascalCase
+    constants: none
+  formatting: { indent: 2-space, quotes: single, semicolons: false }
+  idioms: >
+    Function components only; hooks (useState/useEffect/useParams); state lifted
+    to App and passed as props; react-bootstrap for layout (incl. Carousel);
+    barrel file re-exports; .map for lists; inline arrow handlers.
+  comment_density: medium        # raised from donor's "none" per beginner-tutorial goal
+  file_organization: >
+    Flat src with App.jsx/main.jsx; components/ holds simple components as single
+    files and richer pages as folders (index.jsx + index.css); data/ holds seed data.
+
+style_target:
+  goal: beginner-tutorial
+  rules:
+    - Prefer the clearest construct over the cleverest.
+    - Descriptive, unabbreviated names (calculateTotalPrice, not calcTp).
+    - Small functions that each do one obvious thing.
+    - A short comment above every non-trivial function explaining the "why".
+    - Keep the same language and framework as the source.
+    - Avoid advanced/obscure language features when a plain one works.
+    - Flatten needless indirection, but never remove a feature to do so.
+
+dependencies:
+  runtime:
+    - { name: react, reason: core UI library and hooks }
+    - { name: react-dom, reason: render React into the browser DOM }
+    - { name: react-router, reason: client-side routing }
+    - { name: react-bootstrap, reason: prebuilt UI components incl. Carousel }
+    - { name: bootstrap, reason: base CSS, overridden by the kawaii theme }
+  dev:
+    - { name: vite, reason: dev server and bundler }
+    - { name: "@vitejs/plugin-react", reason: React Fast Refresh + JSX }
+    - { name: eslint + plugins, reason: linting }
+config:
+  env_vars: []                   # none; data is local
+  files: [vite.config.js, eslint.config.js, index.html]
+
+testing:
+  framework: null
+  style: null
+  source_dirs: []
+
+build_plan:
+  target_dir: .                  # this directory (omocha-pop-toys)
+  additions:
+    - hero-banner                # featured toys carousel on the home page (requested)
+    - category-filter            # category filter on the catalogue page
+  acceptance:
+    - Every feature id above is implemented and runnable.
+    - The app builds and starts with `npm install` then `npm run dev`.
+    - Toys load from local seed data on first paint.
+    - Featured toys appear in a rotating hero banner on the home page.
+    - Browse -> add -> view cart flow works end to end.
+    - Cart stores ids only; "Add to cart" disables once added; remove and total work.
+    - Navbar shows a live cart count; Landing links to the catalogue.
+    - The /gachapon and /account navbar links are reproduced as-is (no real pages).
+    - Eye-popping theme: candy gradients, chunky rounded cards, vivid pop colours.

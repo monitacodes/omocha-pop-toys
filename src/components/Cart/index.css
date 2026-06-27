@@ -1,0 +1,26 @@
+/* Styles for the cart page. */
+
+/* A small tinted thumbnail for each cart row. */
+.pop-cart-photo {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  line-height: 1;
+  border: 3px solid var(--card-border);
+  border-radius: 16px;
+}
+
+/* The summary card stays in view while scrolling the cart list. */
+.pop-summary {
+  position: sticky;
+  top: 90px;
+}
+
+/* The grand total, printed big and bold. */
+.pop-total {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--pop-pink);
+}

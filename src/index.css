@@ -1,0 +1,171 @@
+/*
+  The "eye-popping kawaii" theme, layered globally on top of Bootstrap.
+  The whole look comes from four ideas:
+    1. A bright candy gradient background instead of plain white.
+    2. Chunky rounded shapes with thick coloured borders and soft drop shadows.
+    3. A bold, rounded sans-serif type treatment (no web fonts to download).
+    4. A small palette of vivid "pop" colours reused everywhere.
+  Component-specific tweaks live in each component's own index.css.
+*/
+
+:root {
+  --pop-pink: #ff4d97;
+  --pop-yellow: #ffd23f;
+  --pop-cyan: #2ad4ff;
+  --pop-purple: #9b5de5;
+  --pop-mint: #3ddc97;
+  --pop-orange: #ff7b3d;
+  --ink: #2b2150;        /* deep grape used for text — softer than pure black */
+  --card-border: #2b2150;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  /* A rounded, friendly system font stack — playful but available everywhere. */
+  font-family: 'Trebuchet MS', 'Segoe UI', 'Hiragino Maru Gothic Pro', system-ui, sans-serif;
+  font-weight: 600;
+  /* The candy-coloured backdrop: a soft three-colour wash that fills the page. */
+  background-color: #fff0f6;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(42, 212, 255, 0.35), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(255, 210, 63, 0.45), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(155, 93, 229, 0.30), transparent 55%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--pop-purple);
+  text-decoration: none;
+}
+
+/* ── The navbar: a chunky candy bar across the top ── */
+.pop-navbar {
+  background-image: linear-gradient(120deg, var(--pop-pink), var(--pop-purple));
+  border-bottom: 4px solid var(--card-border);
+  box-shadow: 0 4px 0 rgba(43, 33, 80, 0.18);
+}
+.pop-brand {
+  color: #fff !important;
+  font-weight: 900;
+  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pop-brand-emoji {
+  font-size: 1.6rem;
+}
+.pop-brand-sub {
+  font-size: 0.8rem;
+  background: var(--pop-yellow);
+  color: var(--ink);
+  border: 2px solid var(--card-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  margin-left: 0.3rem;
+}
+.pop-nav-links .nav-link {
+  color: #fff !important;
+  font-weight: 800;
+  margin: 0 0.4rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+}
+.pop-nav-links .nav-link:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+/* The active page link gets a solid yellow pill. */
+.pop-nav-links .nav-link.active {
+  background: var(--pop-yellow);
+  color: var(--ink) !important;
+  border: 2px solid var(--card-border);
+}
+
+/* A reusable bubbly card: white, thick dark border, big rounding, soft shadow. */
+.pop-card {
+  background-color: #ffffff;
+  border: 3px solid var(--card-border);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 rgba(43, 33, 80, 0.18);
+  overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.pop-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 9px 9px 0 rgba(43, 33, 80, 0.22);
+}
+
+/* The candy "pill" button — bright gradient, rounded, bold. */
+.btn.pop-btn {
+  border-radius: 999px;
+  border: 3px solid var(--card-border);
+  background-image: linear-gradient(120deg, var(--pop-pink), var(--pop-orange));
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 0.5rem 1.4rem;
+  box-shadow: 3px 3px 0 rgba(43, 33, 80, 0.2);
+}
+.btn.pop-btn:hover {
+  color: #fff;
+  filter: brightness(1.05);
+}
+/* Outline variant for secondary actions. */
+.btn.pop-btn-outline {
+  border-radius: 999px;
+  border: 3px solid var(--card-border);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  padding: 0.5rem 1.4rem;
+  box-shadow: 3px 3px 0 rgba(43, 33, 80, 0.2);
+}
+.btn.pop-btn-outline:hover {
+  background: var(--pop-yellow);
+  color: var(--ink);
+}
+.btn.pop-btn:disabled,
+.btn.pop-btn-outline:disabled {
+  opacity: 0.55;
+  filter: none;
+}
+
+/* Rounded candy badges in any of the pop colours (set via --badge-color). */
+.badge.pop-badge {
+  background-color: var(--badge-color, var(--pop-cyan)) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--card-border);
+  border-radius: 999px;
+  font-weight: 800;
+  padding: 0.4em 0.8em;
+}
+
+/* The price tag, shown big and bold in pop-pink. */
+.pop-price {
+  color: var(--pop-pink);
+  font-weight: 900;
+  font-size: 1.3rem;
+}
+.pop-unit,
+.pop-discount {
+  color: var(--pop-purple);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Star marks in warm yellow. */
+.pop-stars {
+  color: var(--pop-orange);
+  letter-spacing: 0.08em;
+}
+.pop-reviewcount {
+  color: var(--pop-purple);
+  font-size: 0.82rem;
+  font-weight: 700;
+}

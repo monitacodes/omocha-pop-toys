@@ -1,0 +1,24 @@
+/* Styles for the single-toy details page. */
+
+/* The large tinted picture box on the details page. */
+.pop-detail-photo {
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11rem;
+  line-height: 1;
+  border: 4px solid var(--card-border);
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 rgba(43, 33, 80, 0.2);
+}
+
+/* Bigger stars on the details header. */
+.pop-detail-stars .pop-stars {
+  font-size: 1.4rem;
+}
+
+/* The price shown extra large on the details page. */
+.pop-detail-price {
+  font-size: 1.9rem;
+}
